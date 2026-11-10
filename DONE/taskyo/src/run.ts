@@ -140,20 +140,24 @@ const run1 =
     return r as never;
   };
 
+type Spec$RunRaw<S extends Spec> = S extends { retry: any } ? RetryRun<S> : Run<S>;
+
 export type Spec$Run<S extends Spec> = S extends { deps: any }
   ? S extends { cache: any }
-    ? Promise<S extends { retry: any } ? RetryRun<S> : Run<S>>
-    : S extends { retry: any }
-      ? RetryRun<S>
-      : Run<S>
-  : Promise<S extends { retry: any } ? RetryRun<S> : Run<S>>;
+    ? Promise<Spec$RunRaw<S>>
+    : Spec$RunRaw<S>
+  : S extends { load: infer L }
+    ? L extends __
+      ? Spec$RunRaw<S>
+      : Promise<Spec$RunRaw<S>>
+    : Spec$RunRaw<S>;
 
 export const run =
   <S extends Spec & SpecOptions>(spec: S, onLoaded?: (...r: InitRun) => void) =>
   (
     ...[params, abort]: __ extends Spec$Params<S> ? [Spec$Params<S>?, AbortSignal?] : [Spec$Params<S>, AbortSignal?]
   ): Spec$Run<S> => {
-    if (("deps" in spec || !("load" in spec)) && !("cache" in spec)) {
+    if (("deps" in spec || !spec.load) && !("cache" in spec)) {
       const i = initRun<RetryRun>(spec as never as LoadedSpec);
       onLoaded?.(...i);
       return (spec.retry ? retry : run1)(spec as any, i)(params, abort) as never;

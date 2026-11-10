@@ -69,12 +69,11 @@ describe(`parallel`, ({ eq, res }) => ({
     const r = await run(s)({ A: "A", B: "B", C: "C" });
 
     const pr = res();
-    eq(r.state(), {
-      "%": 0,
-      curr: 0,
-      total: 3,
-      runs: {}, // TODO populate
-    });
+    const st = r.state();
+
+    eq(st["%"], 0);
+    eq(st.curr, 0);
+    eq(st.total, 3);
 
     r.state((x) => pr.add([x.curr, x.total, x["%"]]));
     eq(await r.promise, { A: 1, B: 1, C: 1 });

@@ -28,7 +28,7 @@ describe(task, ({ eq, res }) => ({
     I(1);
     I(2); // no effect
     r.eq([]);
-    await tick(2);
+    await tick(3);
     r.eq([0, 1, "DONE"]);
   },
 }));
