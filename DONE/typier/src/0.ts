@@ -41,3 +41,5 @@ export type TypT<$TYP extends string = string, $KEY extends string = string> =
   | $Compound<object, $TYP, $KEY>;
 
 export type { WithTag, Tagged } from "~types";
+
+export const byKey = <T() => 
